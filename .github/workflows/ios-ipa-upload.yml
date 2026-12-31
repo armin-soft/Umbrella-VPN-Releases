@@ -1,0 +1,17 @@
+name: Upload iOS IPA to release
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fL -o UmbrellaVPN-iOS-unsigned.ipa https://raw.githubusercontent.com/armin-soft/Umbrella-VPN/ios-ipa-artifact/UmbrellaVPN-iOS-unsigned.ipa
+          curl -fL -o UmbrellaVPN-iOS-unsigned.ipa.sha256 https://raw.githubusercontent.com/armin-soft/Umbrella-VPN/ios-ipa-artifact/UmbrellaVPN-iOS-unsigned.ipa.sha256
+          ls -lh UmbrellaVPN-iOS-unsigned.ipa*
+          sha256sum -c UmbrellaVPN-iOS-unsigned.ipa.sha256
+          gh release upload 1.1.8-beta.1 UmbrellaVPN-iOS-unsigned.ipa UmbrellaVPN-iOS-unsigned.ipa.sha256 --repo armin-soft/Umbrella-VPN-Releases --clobber
+          gh release view 1.1.8-beta.1 --repo armin-soft/Umbrella-VPN-Releases --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
